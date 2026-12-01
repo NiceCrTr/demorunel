@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuNEL — Создание сайтов, которые приносят прибыль</title>
+    <meta name="description" content="Разрабатываем премиальные лендинги и корпоративные сайты. Превращаем посетителей в клиентов за 7 дней. Гарантия результата.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================================
+           БАЗА / ПЕРЕМЕННЫЕ
+           ============================================================ */
+        :root {
+            --bg: #050608;
+            --bg-alt: #0B0E14;
+            --card: rgba(255, 255, 255, 0.03);
+            --card-hover: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #00E5FF; /* Неоновый бирюзовый */
+            --accent-glow: 0 0 30px rgba(0, 229, 255, 0.4);
+            --secondary: #7000FF; /* Фиолетовый */
+            --text: #FFFFFF;
+            --muted: #94A3B8;
+            --radius: 20px;
+            --font-head: 'Syne', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        body.locked { overflow: hidden; }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* ============================================================
+           ТИПОГРАФИКА И КНОПКИ
+           ============================================================ */
+        h1, h2, h3, h4 {
+            font-family: var(--font-head);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+        
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 20px;
+        }
+        .section-sub {
+            color: var(--muted);
+            font-size: 18px;
+            max-width: 600px;
+            margin-bottom: 60px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 36px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn--primary {
+            background: var(--accent);
+            color: #000;
+            box-shadow: var(--accent-glow);
+        }
+        .btn--primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px rgba(0, 229, 255, 0.6);
+            background: #fff;
+        }
+        .btn--outline {
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+        }
+        .btn--outline:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-3px);
+        }
+        .btn--block { width: 100%; }
+
+        /* ============================================================
+           ХЕДЕР
+           ============================================================ */
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(5, 6, 8, 0.6);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        .header__inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+
+        .logo { font-family: var(--font-head); font-size: 24px; font-weight: 800; letter-spacing: 2px; display: flex; align-items: center; gap: 10px; }
+        .logo svg { color: var(--accent); }
+
+        .nav { display: flex; gap: 32px; }
+        .nav__link { font-size: 15px; color: var(--muted); font-weight: 500; transition: color 0.3s; }
+        .nav__link:hover { color: var(--text); }
+
+        .burger { display: none; flex-direction: column; gap: 5px; width: 30px; }
+        .burger span { display: block; height: 2px; background: var(--text); transition: 0.3s; }
+
+        /* ============================================================
+           1. HERO SECTION
+           ============================================================ */
+        .hero {
+            padding: 200px 0 120px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* Анимированный фон */
+        .hero::before {
+            content: ''; position: absolute; top: -20%; left: -10%; width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(112, 0, 255, 0.15) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(60px); z-index: -1; animation: float 10s ease-in-out infinite;
+        }
+        .hero::after {
+            content: ''; position: absolute; bottom: -20%; right: -10%; width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%; filter: blur(60px); z-index: -1; animation: float 12s ease-in-out infinite reverse;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+
+        .hero__grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 60px; align-items: center; }
+        
+        .hero__badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 16px; border-radius: 100px; background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.2); color: var(--accent);
+            font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px;
+        }
+        .hero__title { font-size: clamp(3rem, 5vw, 4.5rem); margin-bottom: 24px; }
+        .hero__title span { background: linear-gradient(90deg, var(--accent), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero__sub { font-size: 18px; color: var(--muted); margin-bottom: 40px; max-width: 500px; }
+        .hero__actions { display: flex; gap: 16px; flex-wrap: wrap; }
+
+        /* CSS-визуал (Имитация интерфейса/графика) */
+        .hero__visual { position: relative; perspective: 1000px; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px; padding: 30px; backdrop-filter: blur(20px);
+            transform: rotateY(-15deg) rotateX(10deg); box-shadow: -20px 20px 60px rgba(0,0,0,0.5);
+            transition: transform 0.5s;
+        }
+        .hero__visual:hover .glass-panel { transform: rotateY(0deg) rotateX(0deg); }
+        .panel-header { display: flex; gap: 6px; margin-bottom: 24px; }
+        .panel-dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+        .panel-chart { height: 120px; display: flex; align-items: flex-end; gap: 12px; margin-bottom: 24px; }
+        .chart-bar { flex: 1; background: linear-gradient(to top, var(--accent), transparent); border-radius: 4px; animation: barGrow 2s ease-out forwards; opacity: 0; }
+        .chart-bar:nth-child(1) { height: 40%; animation-delay: 0.2s; }
+        .chart-bar:nth-child(2) { height: 70%; animation-delay: 0.4s; }
+        .chart-bar:nth-child(3) { height: 50%; animation-delay: 0.6s; }
+        .chart-bar:nth-child(4) { height: 90%; animation-delay: 0.8s; }
+        @keyframes barGrow { to { opacity: 1; } }
+        .panel-stat { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-top: 1px solid var(--border); }
+        .panel-stat span { color: var(--muted); font-size: 14px; }
+        .panel-stat strong { color: var(--accent); font-size: 20px; font-family: var(--font-head); }
+
+        /* ============================================================
+           2. ПРОБЛЕМА / КОНТЕКСТ
+           ============================================================ */
+        .problem { padding: 100px 0; background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .problem__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 40px; }
+        .problem-card {
+            background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 32px; position: relative;
+        }
+        .problem-card::before {
+            content: '✕'; position: absolute; top: 20px; right: 20px; color: #FF3366; font-size: 20px; font-weight: bold; opacity: 0.5;
+        }
+        .problem-card h3 { font-size: 20px; margin-bottom: 12px; color: #fff; }
+        .problem-card p { color: var(--muted); font-size: 15px; }
+
+        /* ============================================================
+           3. РЕШЕНИЕ / ПРОДУКТ
+           ============================================================ */
+        .solution { padding: 120px 0; }
+        .solution__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .solution__features { display: flex; flex-direction: column; gap: 24px; }
+        .solution__item { display: flex; gap: 20px; }
+        .solution__icon {
+            width: 50px; height: 50px; border-radius: 14px; background: rgba(0, 229, 255, 0.1);
+            display: grid; place-items: center; color: var(--accent); flex-shrink: 0;
+        }
+        .solution__item h4 { font-size: 20px; margin-bottom: 8px; font-family: var(--font-body); font-weight: 600; }
+        .solution__item p { color: var(--muted); font-size: 15px; }
+
+        /* ============================================================
+           4. ВЫГОДЫ
+           ============================================================ */
+        .benefits { padding: 100px 0; background: var(--bg-alt); border-top: 1px solid var(--border); }
+        .benefits__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+        .benefit-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 32px; transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .benefit-card:hover { transform: translateY(-5px); background: var(--card-hover); border-color: rgba(0, 229, 255, 0.3); }
+        .benefit-card h3 { font-size: 22px; margin-bottom: 16px; font-family: var(--font-head); }
+        .benefit-card p { color: var(--muted); font-size: 15px; }
+        .benefit-card .num {
+            position: absolute; bottom: -20px; right: 10px; font-family: var(--font-head); font-size: 100px; font-weight: 800;
+            color: rgba(255,255,255,0.02); line-height: 1;
+        }
+
+        /* ============================================================
+           5. ДОКАЗАТЕЛЬСТВА
+           ============================================================ */
+        .proof { padding: 120px 0; }
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 80px; }
+        .stat-item { text-align: center; border-right: 1px solid var(--border); }
+        .stat-item:last-child { border-right: none; }
+        .stat-item .num { font-family: var(--font-head); font-size: 48px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 8px; }
+        .stat-item p { color: var(--muted); font-size: 14px; }
+
+        .reviews-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .review-card {
+            background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 32px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .review-text { font-size: 16px; font-style: italic; color: #cbd5e1; margin-bottom: 24px; }
+        .review-author { display: flex; align-items: center; gap: 16px; }
+        .review-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--border); display: grid; place-items: center; font-weight: bold; color: var(--accent); }
+        .review-name { font-weight: 600; font-size: 15px; }
+        .review-role { font-size: 13px; color: var(--muted); }
+
+        /* ============================================================
+           6. ЦЕНА / ТАРИФЫ
+           ============================================================ */
+        .pricing { padding: 120px 0; background: var(--bg-alt); border-top: 1px solid var(--border); }
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: center; }
+        .price-card {
+            background: var(--bg); border: 1px solid var(--border); border-radius: 24px;
+            padding: 40px 32px; text-align: center; transition: all 0.3s; position: relative;
+        }
+        .price-card:hover { border-color: var(--accent); }
+        .price-card--popular {
+            background: linear-gradient(180deg, rgba(0, 229, 255, 0.05) 0%, var(--bg) 100%);
+            border-color: var(--accent); transform: scale(1.05); box-shadow: 0 20px 60px rgba(0,0,0,0.5); z-index: 2;
+        }
+        .price-card--popular::before {
+            content: 'Хит продаж'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: var(--accent); color: #000; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 100px;
+        }
+        .price-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+        .price-desc { font-size: 14px; color: var(--muted); margin-bottom: 24px; min-height: 42px; }
+        .price-val { font-family: var(--font-head); font-size: 40px; font-weight: 800; margin-bottom: 32px; }
+        .price-val span { font-size: 16px; color: var(--muted); font-weight: 400; font-family: var(--font-body); }
+        .price-features { text-align: left; margin-bottom: 40px; }
+        .price-features li { font-size: 14px; color: #cbd5e1; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; }
+        .price-features svg { color: var(--accent); flex-shrink: 0; }
+
+        /* ============================================================
+           7. РАБОТА С ВОЗРАЖЕНИЯМИ (FAQ)
+           ============================================================ */
+        .faq { padding: 120px 0; }
+        .faq-grid { display: flex; flex-direction: column; gap: 16px; max-width: 800px; margin: 0 auto; }
+        .faq-item {
+            background: var(--bg-alt); border: 1px solid var(--border); border-radius: 16px;
+            overflow: hidden; transition: all 0.3s;
+        }
+        .faq-item:hover { border-color: rgba(255,255,255,0.2); }
+        .faq-question {
+            width: 100%; text-align: left; padding: 24px; font-size: 18px; font-weight: 600;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .faq-icon { color: var(--accent); transition: transform 0.3s; }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; padding: 0 24px;
+        }
+        .faq-answer p { padding-bottom: 24px; color: var(--muted); font-size: 15px; }
+
+        /* ============================================================
+           8. CTA
+           ============================================================ */
+        .cta-section { padding: 100px 0; position: relative; overflow: hidden; }
+        .cta-box {
+            background: linear-gradient(135deg, var(--secondary) 0%, #0B0E14 100%);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 32px; padding: 80px 40px;
+            text-align: center; position: relative; z-index: 2;
+        }
+        .cta-box::before {
+            content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); opacity: 0.5; border-radius: 32px; z-index: -1; pointer-events: none;
+        }
+        .cta-box h2 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 20px; }
+        .cta-box p { color: #e2e8f0; font-size: 18px; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        /* ============================================================
+           9. ФУТЕР
+           ============================================================ */
+        .footer { padding: 60px 0 30px; background: var(--bg); border-top: 1px solid var(--border); }
+        .footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .footer__brand p { color: var(--muted); font-size: 14px; margin-top: 16px; max-width: 300px; }
+        .footer__title { font-weight: 600; font-size: 16px; margin-bottom: 20px; }
+        .footer__links li { margin-bottom: 12px; }
+        .footer__links a { color: var(--muted); font-size: 14px; transition: color 0.3s; }
+        .footer__links a:hover { color: var(--accent); }
+        .footer__bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 30px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+        .footer__bottom a { text-decoration: underline; }
+        .footer__bottom a:hover { color: var(--text); }
+
+        /* ============================================================
+           МОДАЛЬНОЕ ОКНО
+           ============================================================ */
+        .modal {
+            position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+            padding: 20px; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
+            opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .modal.open { opacity: 1; visibility: visible; }
+        .modal__box {
+            background: var(--bg-alt); border: 1px solid var(--border); border-radius: 24px;
+            width: 100%; max-width: 480px; padding: 40px; position: relative;
+            transform: translateY(20px); transition: 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+        .modal.open .modal__box { transform: none; }
+        .modal__close {
+            position: absolute; top: 20px; right: 20px; width: 36px; height: 36px;
+            background: var(--card); border: 1px solid var(--border); border-radius: 50%;
+            display: grid; place-items: center; color: var(--muted); transition: 0.3s;
+        }
+        .modal__close:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+        .modal__title { font-size: 28px; margin-bottom: 8px; }
+        .modal__sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+        .form-group { margin-bottom: 20px; }
+        .form-control {
+            width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+            padding: 16px; color: var(--text); font-family: inherit; font-size: 15px; outline: none; transition: 0.3s;
+        }
+        .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1); }
+
+        /* Тост */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 100px);
+            background: var(--bg-alt); border: 1px solid var(--accent); border-radius: 16px;
+            padding: 16px 24px; display: flex; align-items: center; gap: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); opacity: 0; transition: 0.4s; z-index: 300; pointer-events: none;
+        }
+        .toast.show { transform: translate(-50%, 0); opacity: 1; }
+        .toast__icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(0, 229, 255, 0.15); display: grid; place-items: center; color: var(--accent); }
+        .toast__title { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+        .toast__text { font-size: 13px; color: var(--muted); }
+
+        /* ============================================================
+           АДАПТИВ
+           ============================================================ */
+        @media (max-width: 992px) {
+            .hero__grid { grid-template-columns: 1fr; text-align: center; }
+            .hero__sub { margin: 0 auto 40px; }
+            .hero__actions { justify-content: center; }
+            .hero__visual { display: none; }
+            .solution__grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr 1fr; gap: 40px; }
+            .stat-item:nth-child(2) { border-right: none; }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 400px; margin: 0 auto; }
+            .price-card--popular { transform: none; }
+            .footer__grid { grid-template-columns: 1fr; gap: 30px; }
+        }
+
+        @media (max-width: 768px) {
+            .header__inner { height: 70px; }
+            .nav {
+                position: fixed; top: 70px; left: 0; right: 0; background: var(--bg);
+                flex-direction: column; padding: 20px; gap: 20px; border-bottom: 1px solid var(--border);
+                transform: translateY(-150%); transition: 0.4s; z-index: 99;
+            }
+            .nav.active { transform: translateY(0); }
+            .burger { display: flex; }
+            .header .btn { display: none; }
+            
+            .hero { padding: 140px 0 60px; }
+            .cta-box { padding: 40px 20px; }
+            .footer__bottom { flex-direction: column; gap: 16px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ХЕДЕР -->
+    <header class="header" id="header">
+        <div class="container header__inner">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                RuNEL
+            </a>
+            <nav class="nav" id="nav">
+                <a href="#problem" class="nav__link">Проблема</a>
+                <a href="#solution" class="nav__link">Решение</a>
+                <a href="#benefits" class="nav__link">Выгоды</a>
+                <a href="#pricing" class="nav__link">Тарифы</a>
+                <a href="#faq" class="nav__link">Вопросы</a>
+            </nav>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <button class="btn btn--outline" style="padding: 10px 24px; font-size: 14px;" data-book>Обсудить проект</button>
+                <button class="burger" id="burger"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 1. HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero__grid">
+                <div class="hero__content">
+                    <div class="hero__badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        Работаем по договору
+                    </div>
+                    <h1 class="hero__title">Сайты, которые <span>приносят прибыль</span></h1>
+                    <p class="hero__sub">Мы не просто рисуем красивые картинки. Мы создаем цифровые воронки, которые превращают посетителей в ваших клиентов.</p>
+                    <div class="hero__actions">
+                        <button class="btn btn--primary" data-book>Получить расчет</button>
+                        <a href="#solution" class="btn btn--outline">Как мы работаем</a>
+                    </div>
+                </div>
+                
+                <!-- Визуал (CSS Анимация) -->
+                <div class="hero__visual">
+                    <div class="glass-panel">
+                        <div class="panel-header">
+                            <div class="panel-dot" style="background: #FF5F56;"></div>
+                            <div class="panel-dot" style="background: #FFBD2E;"></div>
+                            <div class="panel-dot" style="background: #27C93F;"></div>
+                        </div>
+                        <div class="panel-chart">
+                            <div class="chart-bar"></div>
+                            <div class="chart-bar"></div>
+                            <div class="chart-bar"></div>
+                            <div class="chart-bar"></div>
+                        </div>
+                        <div class="panel-stat">
+                            <span>Конверсия сайта</span>
+                            <strong>+ 24.5%</strong>
+                        </div>
+                        <div class="panel-stat">
+                            <span>Стоимость лида</span>
+                            <strong style="color: #27C93F;">- 35%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. ПРОБЛЕМА / КОНТЕКСТ -->
+    <section class="problem" id="problem">
+        <div class="container">
+            <h2 class="section-title">Знакомо вам это?</h2>
+            <p class="section-sub">Вы вкладываете деньги в рекламу, но сайт не оправдывает ожиданий. Вот почему это происходит.</p>
+            
+            <div class="problem__grid">
+                <div class="problem-card">
+                    <h3>Красиво, но не продает</h3>
+                    <p>Сайт выглядит как произведение искусства, но посетители просто уходят, не оставив заявку. Дизайн ради дизайна — пустая трата бюджета.</p>
+                </div>
+                <div class="problem-card">
+                    <h3>Долгие сроки</h3>
+                    <p>Разработка тянется месяцами. Вы уже потеряли сезон или упустили конкурентов, пока ваш сайт все еще "в процессе".</p>
+                </div>
+                <div class="problem-card">
+                    <h3>Скрытые доплаты</h3>
+                    <p>Начали за 50 тысяч, а в конце выставили счет на 150. Никакой прозрачности, только вытягивание денег за "правки".</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. РЕШЕНИЕ / ПРОДУКТ -->
+    <section class="solution" id="solution">
+        <div class="container">
+            <div class="solution__grid">
+                <div>
+                    <h2 class="section-title">Мы создаем <br>инструменты для роста</h2>
+                    <p class="section-sub" style="margin-bottom: 40px;">Наш подход базируется на маркетинге и аналитике, а не только на эстетике. Мы знаем, как заставить посетителя нажать кнопку.</p>
+                    
+                    <div class="solution__features">
+                        <div class="solution__item">
+                            <div class="solution__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                            <div>
+                                <h4>Глубокая аналитика</h4>
+                                <p>Перед началом работы мы изучаем вашу аудиторию и конкурентов. Каждый блок сайта создается под конкретную боль клиента.</p>
+                            </div>
+                        </div>
+                        <div class="solution__item">
+                            <div class="solution__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            </div>
+                            <div>
+                                <h4>Скорость загрузки</h4>
+                                <p>Наши сайты грузятся менее чем за 1.5 секунды. Высокая скорость — это не только удобство, но и высокий рейтинг в Google.</p>
+                            </div>
+                        </div>
+                        <div class="solution__item">
+                            <div class="solution__icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                            </div>
+                            <div>
+                                <h4>Адаптивность и SEO</h4>
+                                <p>Идеально выглядит на любых устройствах. Базовая SEO-оптимизация уже включена в стоимость, чтобы вас находили в поиске.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Декоративный блок -->
+                <div style="background: var(--bg-alt); border: 1px solid var(--border); border-radius: 24px; height: 100%; min-height: 400px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                    <div style="width: 80%; height: 80%; border: 2px dashed var(--border); border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; position: relative; z-index: 2;">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" style="margin-bottom: 20px;"><circle cx="12" cy="12" r="10"/><path d="M12 8v8m-4-4h8"/></svg>
+                        <h3 style="font-size: 24px; margin-bottom: 10px;">Разработка под ключ</h3>
+                        <p style="color: var(--muted); font-size: 15px;">От прототипа до запуска рекламы. Полный цикл.</p>
+                    </div>
+                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: var(--secondary); filter: blur(100px); opacity: 0.3;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. ВЫГОДЫ -->
+    <section class="benefits" id="benefits">
+        <div class="container">
+            <h2 class="section-title">Что вы получаете в итоге</h2>
+            <p class="section-sub">Характеристики не важны. Важен результат, который они приносят вашему бизнесу.</p>
+            
+            <div class="benefits__grid">
+                <div class="benefit-card">
+                    <h3>Поток клиентов</h3>
+                    <p>Вы получаете готовый инструмент для привлечения заявок. Сайт работает на вас 24/7, даже когда вы спите.</p>
+                    <div class="num">01</div>
+                </div>
+                <div class="benefit-card">
+                    <h3>Экономия времени</h3>
+                    <p>Вам не нужно контролировать каждый шаг. Мы берем на себя копирайтинг, дизайн, верстку и техническую настройку.</p>
+                    <div class="num">02</div>
+                </div>
+                <div class="benefit-card">
+                    <h3>Доверие аудитории</h3>
+                    <p>Современный и быстрый сайт повышает лояльность. Клиенты охотнее оставляют контакты, когда видят профессионализм.</p>
+                    <div class="num">03</div>
+                </div>
+                <div class="benefit-card">
+                    <h3>Гарантия надежности</h3>
+                    <p>Мы передаем проект с полной документацией и доступом. Сайт не "отвалится" через месяц после сдачи.</p>
+                    <div class="num">04</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. ДОКАЗАТЕЛЬСТВА -->
+    <section class="proof" id="proof">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 20px;">Наши результаты</h2>
+            <p class="section-sub" style="text-align: center; margin: 0 auto 60px;">Сухие цифры и реальные отзывы людей, которые уже работают с нами.</p>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="num">150+</div>
+                    <p>Успешных проектов</p>
+                </div>
+                <div class="stat-item">
+                    <div class="num">4.9</div>
+                    <p>Средняя оценка</p>
+                </div>
+                <div class="stat-item">
+                    <div class="num">7</div>
+                    <p>Дней на разработку</p>
+                </div>
+                <div class="stat-item">
+                    <div class="num">98%</div>
+                    <p>Клиентов возвращаются</p>
+                </div>
+            </div>
+
+            <div class="reviews-grid">
+                <div class="review-card">
+                    <div class="review-text">«Скептически относился к "быстрым" сайтам, но RuNEL доказали обратное. Сделали за 6 дней, конверсия выросла в 2 раза по сравнению со старым сайтом. Рекомендую».</div>
+                    <div class="review-author">
+                        <div class="review-avatar">А</div>
+                        <div>
+                            <div class="review-name">Александр Смирнов</div>
+                            <div class="review-role">Основатель "СтройДом"</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="review-text">«Очень понравилось, что все прозрачно. Фиксированная смета, никаких скрытых платежей. На каждом этапе присылали отчет. Результат превзошел ожидания».</div>
+                    <div class="review-author">
+                        <div class="review-avatar">М</div>
+                        <div>
+                            <div class="review-name">Мария Иванова</div>
+                            <div class="review-role">Маркетолог, "EcoStyle"</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. ЦЕНА / ТАРИФЫ -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center;">Прозрачные тарифы</h2>
+            <p class="section-sub" style="text-align: center; margin: 0 auto 60px;">Выберите подходящий формат сотрудничества. Никаких скрытых платежей.</p>
+
+            <div class="pricing-grid">
+                <!-- Тариф 1 -->
+                <div class="price-card">
+                    <div class="price-name">Лендинг</div>
+                    <div class="price-desc">Одностраничный сайт для быстрого запуска рекламы и сбора заявок.</div>
+                    <div class="price-val">50 000 <span>₽</span></div>
+                    <ul class="price-features">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Срок: 5-7 дней</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Уникальный дизайн</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Адаптация под мобильные</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Подключение аналитики</li>
+                    </ul>
+                    <button class="btn btn--outline btn--block" data-book>Выбрать</button>
+                </div>
+
+                <!-- Тариф 2 (Популярный) -->
+                <div class="price-card price-card--popular">
+                    <div class="price-name">Бизнес</div>
+                    <div class="price-desc">Многостраничный сайт или интернет-магазин для серьезной компании.</div>
+                    <div class="price-val">120 000 <span>₽</span></div>
+                    <ul class="price-features">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Срок: до 3 недель</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Индивидуальный UX/UI</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Настройка CMS (админки)</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Базовое SEO</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Обучение персонала</li>
+                    </ul>
+                    <button class="btn btn--primary btn--block" data-book>Выбрать</button>
+                </div>
+
+                <!-- Тариф 3 -->
+                <div class="price-card">
+                    <div class="price-name">Премиум</div>
+                    <div class="price-desc">Комплексное решение: разработка, маркетинг и поддержка.</div>
+                    <div class="price-val">от 250 000 <span>₽</span></div>
+                    <ul class="price-features">
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Индивидуальный график</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Сложные анимации</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Маркетинговая стратегия</li>
+                        <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg> Поддержка 6 месяцев</li>
+                    </ul>
+                    <button class="btn btn--outline btn--block" data-book>Выбрать</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. РАБОТА С ВОЗРАЖЕНИЯМИ (FAQ) -->
+    <section class="faq" id="faq">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 20px;">Часто задаваемые вопросы</h2>
+            <p class="section-sub" style="text-align: center; margin: 0 auto 60px;">Отвечаем на вопросы, которые возникают чаще всего.</p>
+
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Почему это стоит таких денег?
+                        <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Вы платите не за "картинку", а за команду профессионалов: маркетолога, дизайнера, копирайтера и разработчика. Дешевый сайт за 10 тысяч не принесет заявок, и вы просто потеряете деньги и время. Наш сайт окупается с первых клиентов.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        А если мне не понравится дизайн?
+                        <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Мы не рисуем вслепую. Сначала мы утверждаем прототип (структуру) и концепт-дизайн главной страницы. Вы вносите правки до тех пор, пока результат вас полностью не устроит. Только после этого мы начинаем верстку.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Кто будет владеть сайтом после сдачи?
+                        <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Вы. Мы передаем вам все исходники, доступы к хостингу, домену и админке. Вы не привязаны к нам и можете управлять сайтом самостоятельно или нанять другого разработчика в будущем.</p>
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Что входит в техподдержку?
+                        <svg class="faq-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Месяц бесплатной поддержки входит в стоимость любого тарифа. Мы исправляем любые баги и ошибки. Также мы можем обновлять контент на сайте по вашему запросу за отдельную плату (или вы сделаете это сами через удобную админку).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. ФИНАЛЬНЫЙ CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-box">
+                <h2>Готовы масштабировать свой бизнес?</h2>
+                <p>Оставьте заявку, и мы бесплатно проведем аудит вашей текущей ситуации или предложим концепцию нового сайта.</p>
+                <button class="btn btn--primary" style="font-size: 18px; padding: 20px 48px;" data-book>Обсудить проект</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. ФУТЕР -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__grid">
+                <div class="footer__brand">
+                    <a href="#" class="logo">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                        RuNEL
+                    </a>
+                    <p>Создаем премиальные сайты и цифровые продукты, которые помогают бизнесу расти.</p>
+                </div>
+                <div>
+                    <h4 class="footer__title">Навигация</h4>
+                    <ul class="footer__links">
+                        <li><a href="#problem">Проблема</a></li>
+                        <li><a href="#solution">Решение</a></li>
+                        <li><a href="#pricing">Тарифы</a></li>
+                        <li><a href="#faq">Вопросы</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="footer__title">Контакты</h4>
+                    <ul class="footer__links">
+                        <li><a href="tel:+79000000000">+7 (900) 000-00-00</a></li>
+                        <li><a href="mailto:hello@runel.ru">hello@runel.ru</a></li>
+                        <li><a href="#">Telegram</a></li>
+                        <li><a href="#">WhatsApp</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <div>© 2025 RuNEL. Все права защищены.</div>
+                <div><a href="#">Политика конфиденциальности</a> · <a href="#">Оферта</a></div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО -->
+    <div class="modal" id="bookingModal">
+        <div class="modal__box">
+            <button class="modal__close" id="modalClose">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <h2 class="modal__title">Обсудить проект</h2>
+            <p class="modal__sub">Оставьте заявку, и мы свяжемся с вами в течение 15 минут.</p>
+            
+            <form id="bookingForm">
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Ваше имя" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" class="form-control" id="bPhone" placeholder="+7 (___) ___-__-__" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="Ваш Email (необязательно)">
+                </div>
+                <button type="submit" class="btn btn--primary btn--block" style="margin-top: 10px;">Отправить заявку</button>
+                <p style="font-size: 12px; color: var(--muted); text-align: center; margin-top: 16px;">Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ТОСТ -->
+    <div class="toast" id="toast">
+        <div class="toast__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+            <div class="toast__title">Заявка отправлена!</div>
+            <div class="toast__text">Мы свяжемся с вами в ближайшее время.</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Хедер
+            const header = document.getElementById('header');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) header.style.background = 'rgba(5, 6, 8, 0.9)';
+                else header.style.background = 'rgba(5, 6, 8, 0.6)';
+            });
+
+            // Бургер
+            const burger = document.getElementById('burger');
+            const nav = document.getElementById('nav');
+            burger.addEventListener('click', () => {
+                nav.classList.toggle('active');
+            });
+            document.querySelectorAll('.nav__link').forEach(link => {
+                link.addEventListener('click', () => nav.classList.remove('active'));
+            });
+
+            // FAQ Аккордеон
+            const faqQuestions = document.querySelectorAll('.faq-question');
+            faqQuestions.forEach(q => {
+                q.addEventListener('click', () => {
+                    const item = q.parentElement;
+                    const answer = q.nextElementSibling;
+                    
+                    // Закрыть другие
+                    document.querySelectorAll('.faq-item').forEach(otherItem => {
+                        if (otherItem !== item) {
+                            otherItem.classList.remove('active');
+                            otherItem.querySelector('.faq-answer').style.maxHeight = null;
+                        }
+                    });
+
+                    item.classList.toggle('active');
+                    if (item.classList.contains('active')) {
+                        answer.style.maxHeight = answer.scrollHeight + "px";
+                    } else {
+                        answer.style.maxHeight = null;
+                    }
+                });
+            });
+
+            // Модальное окно
+            const modal = document.getElementById('bookingModal');
+            const btnBook = document.querySelectorAll('[data-book]');
+            const closeModal = document.getElementById('modalClose');
+            
+            btnBook.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    modal.classList.add('open');
+                    document.body.classList.add('locked');
+                });
+            });
+
+            closeModal.addEventListener('click', () => {
+                modal.classList.remove('open');
+                document.body.classList.remove('locked');
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('open');
+                    document.body.classList.remove('locked');
+                }
+            });
+
+            // Маска телефона
+            const phoneInput = document.getElementById('bPhone');
+            phoneInput.addEventListener('input', function() {
+                let val = this.value.replace(/\D/g, '');
+                if (val.startsWith('8')) val = '7' + val.slice(1);
+                if (!val.startsWith('7')) val = '7' + val;
+                val = val.slice(0, 11);
+                
+                let out = '+7';
+                if (val.length > 1) out += ' (' + val.slice(1, 4);
+                if (val.length >= 5) out += ') ' + val.slice(4, 7);
+                if (val.length >= 8) out += '-' + val.slice(7, 9);
+                if (val.length >= 10) out += '-' + val.slice(9, 11);
+                
+                this.value = out;
+            });
+
+            // Отправка формы
+            const form = document.getElementById('bookingForm');
+            const toast = document.getElementById('toast');
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                modal.classList.remove('open');
+                document.body.classList.remove('locked');
+                form.reset();
+                
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 4000);
+            });
+        });
+    </script>
+</body>
+</html>
